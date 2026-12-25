@@ -61,7 +61,7 @@ const READ_ONLY_CATEGORIES = new Set(["reports", "charts", "preview", "search", 
  * (Audit finding, HIGH — method alone under-counts mutations.)
  */
 function isStateChangingGet(path) {
-  return /\{action\}/.test(path) || /\/(remove_account|refresh_accounts)\b/.test(path);
+  return /\{action\}/.test(path) || /\/(remove_account|refresh_accounts|webcron|claim_license)\b/.test(path);
 }
 
 /** Clean leaked PHPDoc " *" comment-continuation markers and tidy whitespace. */

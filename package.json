@@ -33,7 +33,11 @@
     "generate": "node scripts/generate-catalog.mjs",
     "catalog": "node scripts/assemble-catalog.mjs",
     "smoke": "node scripts/smoke-test.mjs",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "workers:types": "wrangler types -c workers/wrangler.jsonc workers/worker-configuration.d.ts --strict-vars false",
+    "workers:check": "node workers/build-catalog.mjs && npm run workers:types && tsc --noEmit -p workers/tsconfig.json",
+    "workers:test": "node workers/run-tests.mjs",
+    "test": "npm run workers:check && npm run workers:test"
   },
   "engines": {
     "node": ">=20"
@@ -45,10 +49,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.13.5",
+    "miniflare": "5.20261110.1-beta",
     "rimraf": "^6.1.3",
     "shx": "^0.4.0",
     "tsx": "^4.23.13",
     "typescript": "^5.9.0",
+    "wrangler": "4.160.1",
     "yaml": "^2.9.1"
   },
   "license": "AGPL-3.0-only",

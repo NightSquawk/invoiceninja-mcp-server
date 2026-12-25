@@ -6,3 +6,7 @@ dist/
 spec/
 npm-debug.log*
 *.mcpb
+.wrangler/
+.dev.vars*
+workers/catalog.generated.json
+workers/worker-configuration.d.ts

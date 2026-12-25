@@ -1,8 +1,8 @@
 {
   "generatedFrom": "openapi/api-docs.yaml (invoiceninja v5-stable)",
   "endpointCount": 379,
-  "readCount": 186,
-  "mutatingCount": 193,
+  "readCount": 184,
+  "mutatingCount": 195,
   "enrichedCount": 379,
   "categories": [
     {
@@ -723,7 +723,7 @@
       "method": "GET",
       "path": "/api/v1/claim_license",
       "category": "claim_license",
-      "mutating": false,
+      "mutating": true,
       "paramCount": 2,
       "hasBody": false,
       "summary": "Claim a white-label license by passing a license_key and product_id; use to activate white labeling, not for general data retrieval."
@@ -4320,7 +4320,7 @@
       "method": "GET",
       "path": "/api/v1/webcron",
       "category": "webcron",
-      "mutating": false,
+      "mutating": true,
       "paramCount": 0,
       "hasBody": false,
       "summary": "Call to trigger execution of the task scheduler as a webcron tick, running due scheduled jobs now rather than just reading status."

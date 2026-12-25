@@ -8,8 +8,9 @@
 > all **379 endpoints** generated as one JSON spec file each (`src/catalog/endpoints/`) and
 > exposed through **3 generic tools** (`list_endpoints` / `describe_endpoint` / `call_endpoint`),
 > rather than the smaller explicit-write-tool surface sketched in §4 below. Write safety is
-> preserved inside `call_endpoint`: mutating endpoints (229 of 379, incl. the 6 state-changing
-> `action_*` GETs) require `authorization_confirmed` + note and are backed up before execution.
+> preserved inside `call_endpoint`: 195 of 379 endpoints mutate state, including the six action GETs, scheduler
+> and license claim. The other 184 are reads. Changes require explicit approval and backups.
+> Hosted writes also require a fresh request ID. See the hosted guide for prior-state rules.
 > Each endpoint carries a curated `whenToUse` line (enrichment pass). The §1–§5 inventory below
 > remains accurate; §4's tool list is superseded by the catalog approach.
 >

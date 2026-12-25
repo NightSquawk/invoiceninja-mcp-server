@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "invoiceninja-mcp",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "build": {"command": "node workers/build-catalog.mjs", "cwd": ".", "watch_dir": ["../src", "."]},
+  "vars": {"MCP_SUMMARIES":"true", "MCP_INTERACTIVE_READS":"true", "INVOICENINJA_TIMEOUT_MS":"30000", "STORAGE_BUCKET_NAME":"invoice-storage"},
+  "secrets": {"required":["MCP_BEARER_TOKEN", "INVOICENINJA_BASE_URL", "INVOICENINJA_API_TOKEN"]},
+  "r2_buckets": [{"binding":"MCP_STORAGE", "bucket_name":"invoice-storage"}]
+}

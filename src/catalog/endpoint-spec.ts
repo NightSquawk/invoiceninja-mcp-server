@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
-import { createCatalogStore } from "@nightsquawktech/mcp-core/catalog";
+import { createCatalogStore, type CatalogStore } from "@nightsquawktech/mcp-core/catalog";
 
 /**
  * Types + loader for the Invoice Ninja endpoint catalog.
@@ -48,7 +48,7 @@ export interface EndpointSpec {
   path: string;
   name: string;
   category: string;
-  /** True for any non-GET operation (changes server state). */
+  /** True for operations that change server state, including some GET routes. */
   mutating: boolean;
   description: string;
   /** Curated "what it does + when to reach for it" (enrichment pass). */
@@ -86,18 +86,21 @@ export interface EndpointIndex {
 // bundled catalog (dist/catalog) and not at the mcp-core package. The core
 // loader receives the resolved directory and never derives it from its own
 // module location.
-const catalogDir = dirname(fileURLToPath(import.meta.url)); // dist/catalog
-const store = createCatalogStore<EndpointIndex>(catalogDir);
+let catalogStore: CatalogStore<EndpointIndex> | undefined;
+export function setCatalogStore(value: CatalogStore<EndpointIndex>): void { catalogStore = value; }
+function store(): CatalogStore<EndpointIndex> {
+  return catalogStore ??= createCatalogStore<EndpointIndex>(dirname(fileURLToPath(import.meta.url)));
+}
 
 /** The aggregate catalog index (slug, name, method, path, category per endpoint). */
 export function loadIndex(): EndpointIndex {
-  return store.index();
+  return store().index();
 }
 
 /** Full spec for a single endpoint, or null if the slug is unknown. */
 export function loadEndpointSpec(slug: string): EndpointSpec | null {
   // Entries live under endpoints/; the core store guards against path traversal.
-  return store.entry<EndpointSpec>(slug);
+  return store().entry<EndpointSpec>(slug);
 }
 
 /** True if the slug names a real endpoint. */

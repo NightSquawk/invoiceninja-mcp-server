@@ -5,7 +5,7 @@
   "path": "/api/v1/webcron",
   "name": "Executes the task scheduler via a webcron service",
   "category": "webcron",
-  "mutating": false,
+  "mutating": true,
   "description": "Executes the task scheduler via a webcron service",
   "whenToUse": "Call to trigger execution of the task scheduler as a webcron tick, running due scheduled jobs now rather than just reading status.",
   "pathParameters": [],

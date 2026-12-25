@@ -5,7 +5,7 @@
   "path": "/api/v1/claim_license",
   "name": "Attempts to claim a white label license",
   "category": "claim_license",
-  "mutating": false,
+  "mutating": true,
   "description": "Attempts to claim a white label license",
   "whenToUse": "Claim a white-label license by passing a license_key and product_id; use to activate white labeling, not for general data retrieval.",
   "pathParameters": [],

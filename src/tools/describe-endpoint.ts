@@ -1,3 +1,4 @@
+import { changesState,summaryNames,requiresPriorAcknowledgement,priorPolicy } from '../clients/policy.js';
 import { z } from "zod";
 import { ToolDefinition } from "@nightsquawktech/mcp-core/catalog";
 import { loadEndpointSpec, loadIndex, suggestSlugs } from "../catalog/endpoint-spec.js";
@@ -47,7 +48,8 @@ export const describeEndpointTool: ToolDefinition<typeof schema> = {
       method: spec.method,
       path: spec.path,
       category: spec.category,
-      mutating: spec.mutating,
+      mutating: changesState(spec),
+      ...(summaryNames.has(spec.slug) ? {views:['full','summary']} : {}),
       description: spec.description,
       whenToUse: spec.whenToUse,
       pathParameters: spec.pathParameters,
@@ -55,11 +57,15 @@ export const describeEndpointTool: ToolDefinition<typeof schema> = {
       headerParameters: spec.headerParameters,
       requestBody: spec.requestBody,
       responseSchema: spec.responseSchema,
-      ...(spec.mutating
+      ...(changesState(spec)
         ? {
+            priorPolicy: priorPolicy(spec),
             mutationNotice:
               "This endpoint changes data. call_endpoint requires authorization_confirmed=true and an " +
-              "authorization_note, and writes a JSON backup before executing.",
+              "authorization_note. Hosted writes also require a fresh UUID v4 request_id. A verified backup precedes dispatch.",
+            ...(requiresPriorAcknowledgement(spec) ? {priorNotice:spec.slug === 'delete_company'
+              ? 'The company record backup excludes related records. Explicit approval and acknowledge_missing_prior=true are required.'
+              : 'Prior state cannot be captured. Explicit approval and acknowledge_missing_prior=true are required.'} : {}),
           }
         : {}),
     };

@@ -13,7 +13,7 @@ const schema = z.object({
   mutating: z
     .boolean()
     .optional()
-    .describe("Optional: true = only state-changing endpoints (POST/PUT/DELETE); false = only read-only (GET)."),
+    .describe("True selects state-changing endpoints including some GETs. False selects read-only operations."),
   search: z
     .string()
     .optional()

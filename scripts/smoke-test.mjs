@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * smoke-test.mjs — READ-ONLY sweep of every GET endpoint in the catalog against a
+ * smoke-test.mjs — READ-ONLY sweep of the 184 read-only endpoints in the catalog against a
  * live Invoice Ninja instance. Never calls a mutating (POST/PUT/DELETE) endpoint.
  *
  * Strategy:
@@ -28,10 +28,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const idx = loadIndex();
 // Read-only sweep: every NON-mutating endpoint, regardless of HTTP method. This includes the
 // 36 POST-but-read-only endpoints (reports, charts, preview, templates, search) and excludes
-// all 229 mutating ones (incl. the 6 state-changing action_* GETs). POST reads are sent with an
+// all 195 mutations (including action, scheduler and license-claim GETs). POST reads are sent with an
 // empty body {} so we never trip a side effect (e.g. a report's send_email); a missing required
 // filter therefore surfaces as a recorded 422, not a crash.
-const reads = idx.endpoints.filter((e) => !e.mutating).map((e) => loadEndpointSpec(e.slug));
+const reads = idx.endpoints.filter((e) => !e.mutating && !["get_webcron", "get_claim_license"].includes(e.slug) && !["/api/v1/webcron", "/api/v1/claim_license"].includes(e.path) && !e.path.includes("{action}")).map((e) => loadEndpointSpec(e.slug));
 const mutatingExcluded = idx.endpoints.filter((e) => e.mutating).length;
 const listEps = reads.filter((s) => !/\{/.test(s.path));
 const idEps = reads.filter((s) => /\{id\}/.test(s.path));

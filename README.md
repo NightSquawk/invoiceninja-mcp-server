@@ -144,11 +144,11 @@ File locations: `.mcp.json` in your project root (Claude Code), `claude_desktop_
 
 Invoice Ninja credentials: create a dedicated API token under a restricted user (Settings > User Management) and grant that user only the permissions the assistant needs; the token inherits the user's permissions.
 
-- Read-only endpoints (**186** GETs) execute freely.
-- Mutating endpoints (**193** POST/PUT/DELETE operations) are refused unless the call carries `authorization_confirmed: true` **and** a non-empty `authorization_note` describing the user's explicit approval. There is no blanket write mode: authorization is per call.
-- Before every mutating call, the server writes a JSON backup of the full request to a local temp directory. For updates and deletes it also fetches the current record first (best-effort) and stores it in the backup, so the change is reversible. The backup file path is returned in the tool response.
-- Any `{action}` route (email, mark_paid, archive, restore, delete, clone) is treated as mutating even when registered as a GET, so destructive actions can never slip past the guard.
-- All requests go directly from your machine to your Invoice Ninja instance; nothing passes through third parties.
+- The 184 read-only endpoints include cataloged read-only POSTs. A GET method alone does not establish safety.
+- The 195 mutating operations include scheduler and action GETs. These require `authorization_confirmed: true` and a nonempty `authorization_note` for the exact change. Hosted mutations also require a new lowercase UUID v4 `request_id`.
+- A verified request backup and a receipt precede dispatch. Single-record changes require matching prior state where available. Check `describe_endpoint` for the prior-state policy. Bulk actions, payments, refunds, purges, merges and other changes without a recoverable prior record require explicit acknowledgement. Reconcile an unknown outcome before considering another submission.
+
+For `get_invoices`, `show_invoice` and `get_expenses`, set `params.view` to `summary` for a compact projection. It preserves order, IDs, pagination, available currency and monetary fields and reports `currency_missing_count`. The default `full` view is required for detailed inspection and write decisions. See [the hosted guide](workers/README.md) for examples and deployment requirements.
 
 > [!IMPORTANT]
 > The authorization gate is a guardrail, not a security boundary. `INVOICENINJA_API_TOKEN` in your MCP config is a real Invoice Ninja API token, and an AI agent with shell access can bypass the MCP tools and call the Invoice Ninja API directly with it. If you need hard read-only, enforce it at the source: issue the token under a user whose permissions are scoped down in Invoice Ninja itself.
@@ -167,7 +167,7 @@ call_endpoint        Execute an endpoint; mutating calls need per-call authoriza
 
 <!-- GENERATED SECTION: do not edit by hand. Regenerate from the catalog with scripts/generate-api-coverage.mjs whenever the catalog changes. -->
 
-379 operations covered: 186 read-only, 193 mutating.
+379 operations covered: 184 read-only, 195 mutating.
 
 | Category | Operations |
 |---|---|
